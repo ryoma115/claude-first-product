@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>テトリス</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>テトリス</h1>
+    <div class="game-area">
+      <canvas id="gameCanvas"></canvas>
+      <div class="sidebar">
+        <div class="info-box">
+          <p class="label">スコア</p>
+          <p id="score">0</p>
+        </div>
+        <div class="controls">
+          <p class="label">操作方法</p>
+          <ul>
+            <li>← → : 左右移動</li>
+            <li>↑ / Z : 回転</li>
+            <li>↓ : 落下加速</li>
+            <li>Space : ハードドロップ</li>
+            <li>Enter : リスタート</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="tetris.js"></script>
+</body>
+</html>
