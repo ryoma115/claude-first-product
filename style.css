@@ -71,6 +71,12 @@ canvas {
   color: #00f0f0;
 }
 
+#level {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #f0a000;
+}
+
 .controls {
   background: #1a1a2e;
   border: 1px solid #333;
