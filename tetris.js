@@ -3,6 +3,7 @@ const ctx = canvas.getContext('2d');
 const nextCanvas = document.getElementById('nextCanvas');
 const nextCtx = nextCanvas.getContext('2d');
 const scoreEl = document.getElementById('score');
+const levelEl = document.getElementById('level');
 
 const COLS = 10;
 const ROWS = 20;
@@ -37,7 +38,7 @@ const SHAPES = [
   [[0,0,1],[1,1,1],[0,0,0]],                   // L
 ];
 
-let board, currentPiece, nextPiece, score, lastTime, dropCounter, dropInterval, animId;
+let board, currentPiece, nextPiece, score, level, linesCleared, lastTime, dropCounter, dropInterval, animId;
 
 function generatePiece() {
   const type = Math.floor(Math.random() * 7) + 1;
@@ -47,7 +48,10 @@ function generatePiece() {
 function init() {
   board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
   score = 0;
+  level = 1;
+  linesCleared = 0;
   scoreEl.textContent = score;
+  levelEl.textContent = level;
   dropCounter = 0;
   dropInterval = 800;
   lastTime = 0;
@@ -131,6 +135,13 @@ function clearLines() {
     const points = [0, 100, 300, 500, 800];
     score += points[count] ?? 800;
     scoreEl.textContent = score;
+    linesCleared += count;
+    const newLevel = Math.floor(linesCleared / 10) + 1;
+    if (newLevel !== level) {
+      level = newLevel;
+      levelEl.textContent = level;
+      dropInterval = Math.max(100, 800 - (level - 1) * 70);
+    }
   }
 }
 
