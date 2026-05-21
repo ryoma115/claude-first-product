@@ -1,5 +1,7 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
+const nextCanvas = document.getElementById('nextCanvas');
+const nextCtx = nextCanvas.getContext('2d');
 const scoreEl = document.getElementById('score');
 
 const COLS = 10;
@@ -8,6 +10,10 @@ const BLOCK = 32;
 
 canvas.width = COLS * BLOCK;
 canvas.height = ROWS * BLOCK;
+
+const NEXT_SIZE = 4;
+nextCanvas.width = NEXT_SIZE * BLOCK;
+nextCanvas.height = NEXT_SIZE * BLOCK;
 
 const COLORS = [
   null,
@@ -31,7 +37,12 @@ const SHAPES = [
   [[0,0,1],[1,1,1],[0,0,0]],                   // L
 ];
 
-let board, currentPiece, score, lastTime, dropCounter, dropInterval, animId;
+let board, currentPiece, nextPiece, score, lastTime, dropCounter, dropInterval, animId;
+
+function generatePiece() {
+  const type = Math.floor(Math.random() * 7) + 1;
+  return { shape: SHAPES[type].map(row => [...row]), colorIndex: type };
+}
 
 function init() {
   board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
@@ -41,19 +52,20 @@ function init() {
   dropInterval = 800;
   lastTime = 0;
   cancelAnimationFrame(animId);
+  nextPiece = generatePiece();
   spawnPiece();
   animId = requestAnimationFrame(gameLoop);
 }
 
 function spawnPiece() {
-  const type = Math.floor(Math.random() * 7) + 1;
-  const shape = SHAPES[type].map(row => [...row]);
+  const { shape, colorIndex } = nextPiece;
   currentPiece = {
     shape,
-    colorIndex: type,
+    colorIndex,
     x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2),
     y: 0,
   };
+  nextPiece = generatePiece();
   if (!isValidPosition(currentPiece.shape, currentPiece.x, currentPiece.y)) {
     gameOver();
   }
@@ -136,6 +148,27 @@ function drawBlock(x, y, color) {
   ctx.fillRect(x * BLOCK + 1, y * BLOCK + 1, BLOCK - 2, 4);
 }
 
+function drawNext() {
+  nextCtx.fillStyle = '#1a1a2e';
+  nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+
+  const { shape, colorIndex } = nextPiece;
+  const offsetX = Math.floor((NEXT_SIZE - shape[0].length) / 2);
+  const offsetY = Math.floor((NEXT_SIZE - shape.length) / 2);
+
+  for (let r = 0; r < shape.length; r++) {
+    for (let c = 0; c < shape[r].length; c++) {
+      if (!shape[r][c]) continue;
+      const px = (offsetX + c) * BLOCK;
+      const py = (offsetY + r) * BLOCK;
+      nextCtx.fillStyle = COLORS[colorIndex];
+      nextCtx.fillRect(px + 1, py + 1, BLOCK - 2, BLOCK - 2);
+      nextCtx.fillStyle = 'rgba(255,255,255,0.2)';
+      nextCtx.fillRect(px + 1, py + 1, BLOCK - 2, 4);
+    }
+  }
+}
+
 function draw() {
   ctx.fillStyle = '#1a1a2e';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -161,6 +194,8 @@ function draw() {
   for (let c = 0; c <= COLS; c++) {
     ctx.beginPath(); ctx.moveTo(c * BLOCK, 0); ctx.lineTo(c * BLOCK, canvas.height); ctx.stroke();
   }
+
+  drawNext();
 }
 
 function gameOver() {

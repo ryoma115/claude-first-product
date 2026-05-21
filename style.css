@@ -45,6 +45,11 @@ canvas {
   min-width: 140px;
 }
 
+#nextCanvas {
+  display: block;
+  margin: 0 auto;
+}
+
 .info-box {
   background: #1a1a2e;
   border: 1px solid #333;
